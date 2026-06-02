@@ -22,7 +22,7 @@ if __name__ == "__main__":
 
     data.print(formats={"feature1":".3f","target":".0f"})
 
-    regressor = LogisticRegressionModeller(learning_rate=1)
+    regressor = LogisticRegressionModeller()
     result = regressor.fit(data, "target")
 
     print()

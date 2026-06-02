@@ -63,7 +63,8 @@ class DataFrame:
         self.__columns[col_index] = new_name
         return self
     
-    def print(self,rows:int=10,formats:dict[str,str]|None = None):
+    def to_string(self,rows:int=10,formats:dict[str,str]|None = None) -> str:
+        out = ""
         arr_str:np.ndarray = np.empty(self.__data.shape, dtype=object)
         if formats is None:
             formats = {}
@@ -92,13 +93,17 @@ class DataFrame:
         footerbar = footerbar[:-1] + "\u2524"
         bottombar = bottombar[:-1] + "\u2518"
 
-        print(topbar)
+        out += topbar + "\n"
         for j,row in enumerate(arr_str):
-            print("\u2502 ",end="")
-            print(" \u2502 ".join(f"{val:>{w[i]}}" for i, val in enumerate(row)),end=" \u2502\n")
+            out += "\u2502 "
+            out += " \u2502 ".join(f"{val:>{w[i]}}" for i, val in enumerate(row)) + " \u2502\n"
             if j == 0:
-                print(midbar)
-        print(footerbar)
-        print("\u2502 ",end="")
-        print(f"{self.nrows():>{sum(w) + 3*(len(w)-1)-11},} rows total",end=" \u2502\n")
-        print(bottombar)
+                out += midbar + "\n"
+
+        out += footerbar + "\n"
+        out += f"\u2502 {self.nrows():>{sum(w) + 3*(len(w)-1)-11},} rows total \u2502\n"
+        out += bottombar + "\n"
+        return out
+
+    def print(self,rows:int=10,formats:dict[str,str]|None = None) -> None:
+        print(self.to_string(rows, formats))

@@ -11,7 +11,7 @@ def generate_dataframe(
     seed: int = 100,
 ) -> DataFrame:
     """
-    Generates a synthetic dataset for logistic regression testing.
+    Generate a synthetic dataset for logistic regression testing.
 
     Args:
         n_samples (int): The number of samples to generate.

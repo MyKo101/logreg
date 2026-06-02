@@ -45,7 +45,7 @@ TEST_PARAMS: list[ParameterDict] = [
 @parametrise("params", TEST_PARAMS)
 def test_regression(params: ParameterDict) -> None:
     """
-    Tests the logistic regression against sklearn's LogisticRegression.
+    Test the logistic regression against sklearn's LogisticRegression.
 
     For each set of parameters, a synthetic dataset is generated using the
         specified coefficients and seed.

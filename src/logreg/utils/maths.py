@@ -5,7 +5,7 @@ import numpy as np
 
 def sigmoid(x: np.ndarray) -> np.ndarray:
     """
-    Applies the sigmoid function element-wise to the input array.
+    Apply the sigmoid function element-wise to the input array.
 
     Args:
         x (np.ndarray): The input array to which the sigmoid function will be applied.

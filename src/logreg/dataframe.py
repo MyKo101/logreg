@@ -10,7 +10,7 @@ from .utils.box import BL, BM, BR, ML, MM, MR, TL, TM, TR, H, V
 
 def parse_column(data_raw:np.ndarray,column_name:str) -> tuple[list[str],np.ndarray]:
     """
-    Parses a column from the raw data to float or dummified.
+    Parse a column from the raw data to float or dummified.
 
     Args:
         data_raw (np.ndarray): The raw data array from which to parse the column.
@@ -48,7 +48,7 @@ class DataFrame:
 
     def __init__(self, data: np.ndarray, columns: list[str]) -> None:
         """
-        Initialises the DataFrame with the provided data and column names.
+        Initialise the DataFrame with the provided data and column names.
 
         Args:
             data (np.ndarray): A 2D array containing the data for the DataFrame.
@@ -98,7 +98,7 @@ class DataFrame:
 
     def copy(self) -> DataFrame:
         """
-        Returns a deep copy of the DataFrame.
+        Return a deep copy of the DataFrame.
 
         Returns:
             DataFrame: A new instance of DataFrame with copied data and columns.
@@ -108,7 +108,7 @@ class DataFrame:
 
     def nrows(self) -> int:
         """
-        Returns the number of rows in the DataFrame.
+        Return the number of rows in the DataFrame.
 
         Returns:
             int: The number of rows in the DataFrame.
@@ -118,7 +118,7 @@ class DataFrame:
 
     def head(self, n:int=5) -> DataFrame:
         """
-        Returns the first n rows of the DataFrame.
+        Return the first n rows of the DataFrame.
 
         Args:
             n (int): The number of rows to return from the top of the DataFrame.
@@ -132,7 +132,7 @@ class DataFrame:
 
     def get(self, column_name: str) -> np.ndarray:
         """
-        Retrieves the data for a specific column by name.
+        Retrieve the data for a specific column by name.
 
         Args:
             column_name (str): The name of the column to retrieve.
@@ -152,7 +152,7 @@ class DataFrame:
 
     def get_array(self) -> np.ndarray:
         """
-        Returns the underlying data array of the DataFrame.
+        Return the underlying data array of the DataFrame.
 
         Returns:
             np.ndarray: The underlying data array.
@@ -162,7 +162,7 @@ class DataFrame:
 
     def drop(self, column_name: str) -> DataFrame:
         """
-        Returns a new DataFrame with the specified column removed.
+        Return a new DataFrame with the specified column removed.
 
         Args:
             column_name (str): The name of the column to drop.
@@ -186,7 +186,7 @@ class DataFrame:
 
     def add(self, column_name: str, data: np.ndarray) -> DataFrame:
         """
-        Returns a new DataFrame with the specified column added.
+        Return a new DataFrame with the specified column added.
 
         Args:
             column_name (str): The name of the column to add.
@@ -214,7 +214,7 @@ class DataFrame:
 
     def names(self) -> list[str]:
         """
-        Returns the list of column names in the DataFrame.
+        Return the list of column names in the DataFrame.
 
         Returns:
             list[str]: The list of column names.
@@ -224,7 +224,7 @@ class DataFrame:
 
     def rename(self, old_name: str, new_name: str) -> DataFrame:
         """
-        Returns a new DataFrame with the specified column renamed.
+        Return a new DataFrame with the specified column renamed.
 
         Args:
             old_name (str): The current name of the column to rename.
@@ -246,7 +246,7 @@ class DataFrame:
 
     def to_string(self, rows: int = 10, formats: dict[str, str] | None = None) -> str:
         """
-        Returns a string representation of the DataFrame, formatted as a table.
+        Return a string representation of the DataFrame, formatted as a table.
 
         Args:
             rows (int): The number of rows to include in the string representation.
@@ -302,7 +302,7 @@ class DataFrame:
 
     def print(self, rows: int = 10, formats: dict[str, str] | None = None) -> None:
         """
-        Prints a string representation of the DataFrame, formatted as a table.
+        Print a string representation of the DataFrame, formatted as a table.
 
         Args:
             rows (int): The number of rows to include in the printed representation.

@@ -32,7 +32,7 @@ class LogisticRegressionModeller:
         max_iterations: int = 10000,
     ) -> None:
         """
-        Initializes the Logistic Regression Modeller.
+        Initialise the Logistic Regression Modeller.
 
         Args:
             init_learning_rate (float): The initial learning rate for gradient descent.
@@ -49,7 +49,7 @@ class LogisticRegressionModeller:
 
     def fit(self, df: DataFrame, independent_variable: str) -> LogisticModel:
         """
-        Fits the logistic regression model to the provided data.
+        Fit the logistic regression model to the provided data.
 
         Args:
             df (DataFrame): The input data containing features and the target variable.
@@ -95,7 +95,7 @@ class LogisticRegressionModeller:
 
     def fit_normal(self,df:DataFrame,independent_variable:str) -> LogisticModel:
         """
-        Fits the logistic regression model to the provided data after normalising.
+        Fit the logistic regression model to the provided data after normalising.
 
         Args:
             df (DataFrame): The input data containing features and the target variable.
@@ -136,7 +136,7 @@ class LogisticRegressionModeller:
         coefficients: np.ndarray,
     ) -> CoefficientIterationDict:
         """
-        Performs a single iteration of gradient descent for logistic regression.
+        Perform a single iteration of gradient descent for logistic regression.
 
         Args:
             x (np.ndarray): The input feature matrix.
@@ -176,7 +176,7 @@ class LogisticModel:
                  normaliser: dict[str, tuple[float, float]] | None = None,
                  ) -> None:
         """
-        Initialises the LogisticModel with the given coefficients.
+        Initialise the LogisticModel with the given coefficients.
 
         Args:
             coefficients (dict): A dictionary mapping feature
@@ -195,7 +195,7 @@ class LogisticModel:
                        normaliser: dict[str, tuple[float, float]],
                        ) -> LogisticModel:
         """
-        Sets the normaliser for the model.
+        Set the normaliser for the model.
 
         Args:
             normaliser (dict): A dictionary mapping feature names to
@@ -209,7 +209,7 @@ class LogisticModel:
 
     def predict(self, **kwargs:float) -> float:
         """
-        Predicts the probability of the positive class for the given input data.
+        Predict the probability of the positive class for the given input data.
 
         Args:
             kwargs (float): Keyword arguments mapping feature names to their values.

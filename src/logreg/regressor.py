@@ -86,7 +86,10 @@ class LogisticRegressionModeller:
 
             current_coefficients = next_coefficients
         else:
-            warnings.warn("Maximum iterations reached without convergence.")
+            warnings.warn(
+                "Maximum iterations reached without convergence.",
+                stacklevel=2,
+                )
 
         columns.append("__const__")
         return LogisticModel({

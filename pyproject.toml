@@ -5,8 +5,15 @@ description = "Project to create a logistic regression classifier from scratch u
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
+    "mypy>=2.1.0",
     "numpy>=2.4.6",
+    "pytest>=9.0.3",
+    "scikit-learn>=1.8.0",
+    "scipy>=1.17.1",
 ]
 
 [tool.uv]
 package = true
+
+[tool.pytest]
+testpaths = ["test"]

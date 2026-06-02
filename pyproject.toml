@@ -27,9 +27,6 @@ testing = [
 [tool.ruff.lint]
 select = ["ALL"]
 ignore = [
-    "NPY002",
-    "D401",
-    "B028",
     "D203",
     "D212",
 ]

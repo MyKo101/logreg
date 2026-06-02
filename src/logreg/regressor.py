@@ -156,7 +156,7 @@ class LogisticRegressionModeller:
         gradient = x.T @ errors / len(y)
 
         new_coefficients = coefficients - learning_rate * gradient
-        
+
         # Stable binary cross-entropy from logits: log(1 + exp(z)) - y*z
         loss = float(np.mean(np.logaddexp(0.0, z) - y * z))
 

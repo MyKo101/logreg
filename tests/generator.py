@@ -26,12 +26,12 @@ def generate_dataframe(
 
     """
     const = coefficients.pop("__const__",0)
-    np.random.seed(seed)
+    rng = np.random.default_rng(seed)
     n_features = len(coefficients)
-    x = np.random.rand(n_samples, n_features)
+    x = rng.random((n_samples, n_features))
     lin = x @ np.array(list(coefficients.values())) + const
     prob = 1 / (1 + np.exp(-lin))
-    y = (np.random.rand(n_samples) < prob).astype(int)
+    y = (rng.random(n_samples) < prob).astype(int)
     columns = [*coefficients.keys(), "target"]
     data = np.hstack((x, y.reshape(-1, 1)))
     return DataFrame(data, columns)

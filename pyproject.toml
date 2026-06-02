@@ -26,3 +26,15 @@ testing = [
 
 [tool.ruff.lint]
 select = ["ALL"]
+ignore = [
+    "NPY002",
+    "D401",
+    "B028",
+    "D203",
+    "D212",
+]
+
+exclude=["main.py"]
+
+[tool.mypy]
+mypy_path=["src/**","tests/**"]

@@ -1,8 +1,10 @@
-from logreg import dummy
-from logreg.dataframe import DataFrame
-from logreg.regressor import LogisticRegressionModeller
+
 import numpy as np
 from sklearn.linear_model import LogisticRegression
+
+from logreg.dataframe import DataFrame
+from logreg.regressor import LogisticRegressionModeller
+
 
 def generate(n_samples: int, coefficients:dict[str,float]) -> DataFrame:
     const = coefficients.pop("__const__", 0.0)

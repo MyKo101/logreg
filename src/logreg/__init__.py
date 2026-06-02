@@ -1,4 +1,10 @@
 
+from .dataframe import DataFrame
+from .regressor import LogisticRegressionModeller
+from .utils import sigmoid
 
-def dummy():
-    return "This is a dummy function for the logreg package."
+__all__ = [
+    "DataFrame",
+    "LogisticRegressionModeller",
+    "sigmoid",
+]

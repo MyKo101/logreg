@@ -1,6 +1,8 @@
 
-from logreg.dataframe import DataFrame
 import numpy as np
+
+from logreg.dataframe import DataFrame
+
 
 def generate_dataframe(n_samples: int, coefficients:dict[str,float],seed:int=100) -> DataFrame:
     np.random.seed(seed)

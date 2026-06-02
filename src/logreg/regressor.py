@@ -1,11 +1,11 @@
+import warnings
+from typing import TypedDict
+
 import numpy as np
 
 from .dataframe import DataFrame
 from .utils import sigmoid
 
-from typing import TypedDict
-
-import warnings
 
 class CoefficientIterationDict(TypedDict):
     coefficients: np.ndarray
@@ -29,11 +29,11 @@ class LogisticRegressionModeller:
         x = np.hstack((x, np.ones((x.shape[0], 1))))  # Add intercept term
 
         current_coefficients = np.zeros(x.shape[1])
-        current_loss = float('inf')
+        current_loss = float("inf")
         accuracy_iteration = 1
 
-        
-        for _ in range(self.max_iterations):  
+
+        for _ in range(self.max_iterations):
             learning_rate = self.init_learning_rate*np.exp(-self.decay_rate*accuracy_iteration)
             iteration_result = self.iterate(x,y,learning_rate,current_coefficients)
 
@@ -50,17 +50,17 @@ class LogisticRegressionModeller:
             current_coefficients = next_coefficients
         else:
             warnings.warn("Maximum iterations reached without convergence.")
-        
+
 
         columns.append("__const__")
         return {
             columns[i]: float(current_coefficients[i]) for i in range(len(columns))
         }
-        
+
     def iterate(self,x:np.ndarray,
                 y:np.ndarray,
                 learning_rate:float,
-                coefficients:np.ndarray
+                coefficients:np.ndarray,
                 ) -> CoefficientIterationDict:
         z = x@coefficients
         predictions = sigmoid(z)
@@ -69,12 +69,11 @@ class LogisticRegressionModeller:
 
         new_coefficients = coefficients- learning_rate * gradient
         loss = -np.mean(
-            y * np.log(predictions) + 
-            (1 - y) * np.log(1 - predictions)
+            y * np.log(predictions) +
+            (1 - y) * np.log(1 - predictions),
             )
 
         return {
             "coefficients":new_coefficients,
-            "loss": loss
+            "loss": loss,
         }
-    

@@ -1,4 +1,5 @@
 from __future__ import annotations
+
 import numpy as np
 
 
@@ -28,10 +29,10 @@ class DataFrame:
             raise ValueError(f"Column '{column_name}' not found in DataFrame.")
         col_index = self.__columns.index(column_name)
         return self.__data[:, col_index]
-    
+
     def get_array(self) -> np.ndarray:
         return self.__data
-    
+
     def drop(self, column_name: str) -> DataFrame:
         if column_name not in self.__columns:
             raise ValueError(f"Column '{column_name}' not found in DataFrame.")
@@ -50,7 +51,7 @@ class DataFrame:
         self.__data = np.column_stack((self.__data, data))
         self.__columns.append(column_name)
         return self
-    
+
     def names(self) -> list[str]:
         return self.__columns
 
@@ -62,7 +63,7 @@ class DataFrame:
         col_index = self.__columns.index(old_name)
         self.__columns[col_index] = new_name
         return self
-    
+
     def to_string(self,rows:int=10,formats:dict[str,str]|None = None) -> str:
         out = ""
         arr_str:np.ndarray = np.empty(self.__data.shape, dtype=object)
@@ -72,7 +73,7 @@ class DataFrame:
 
         for i,row in enumerate(self.__data[:rows]):
             for j,val in enumerate(row):
-                ff = formats.get(self.__columns[j], '.2f')
+                ff = formats.get(self.__columns[j], ".2f")
                 arr_str[i,j] = f"{val:{ff}}"
 
         arr_str = np.vstack((self.__columns, arr_str[:rows]))

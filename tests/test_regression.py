@@ -1,8 +1,12 @@
-from .generator import generate_dataframe
-from logreg.regressor import LogisticRegressionModeller
-import pytest
 from typing import TypedDict
+
+import pytest
 from sklearn.linear_model import LogisticRegression
+
+from logreg.regressor import LogisticRegressionModeller
+
+from .generator import generate_dataframe
+
 parametrise = pytest.mark.parametrize
 
 SEEDS = [100,200,300,400]
@@ -33,7 +37,7 @@ def test_regression(params: ParameterDict):
     sklearn_regressor = LogisticRegression()
     sklearn_result = sklearn_regressor.fit(
         data.copy().drop("target").get_array(),
-        data.get("target")
+        data.get("target"),
     )
 
     sklearn_coefficients = {

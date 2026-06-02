@@ -25,10 +25,11 @@ def generate_dataframe(
             and a "target" column representing the binary target variable.
 
     """
+    const = coefficients.pop("__const__",0)
     np.random.seed(seed)
     n_features = len(coefficients)
     x = np.random.rand(n_samples, n_features)
-    lin = x @ np.array(list(coefficients.values()))
+    lin = x @ np.array(list(coefficients.values())) + const
     prob = 1 / (1 + np.exp(-lin))
     y = (np.random.rand(n_samples) < prob).astype(int)
     columns = [*coefficients.keys(), "target"]

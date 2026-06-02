@@ -156,9 +156,9 @@ class LogisticRegressionModeller:
         gradient = x.T @ errors / len(y)
 
         new_coefficients = coefficients - learning_rate * gradient
-        loss = -np.mean(
-            y * np.log(predictions) + (1 - y) * np.log(1 - predictions),
-        )
+        
+        # Stable binary cross-entropy from logits: log(1 + exp(z)) - y*z
+        loss = float(np.mean(np.logaddexp(0.0, z) - y * z))
 
         return {
             "coefficients": new_coefficients,
@@ -228,6 +228,6 @@ class LogisticModel:
             value = kwargs.get(feature, 0)
             if self.normaliser and feature in self.normaliser:
                 mean, std = self.normaliser[feature]
-                value = std*value + mean if std > 0 else 0
+                value = (value - mean) / std if std > 0 else 0
             z += coef * value
         return sigmoid(np.array([z]))[0]

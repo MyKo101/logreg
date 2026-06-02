@@ -1,40 +1,44 @@
 """Module containing the DataFrame class, which provides a simple data structure."""
 from __future__ import annotations
 
+from pathlib import Path
+
 import numpy as np
 
 from .utils.box import BL, BM, BR, ML, MM, MR, TL, TM, TR, H, V
-from pathlib import Path
+
 
 def parse_column(data_raw:np.ndarray,column_name:str) -> tuple[list[str],np.ndarray]:
-    """Parses a column from the raw data to float or dummified.
+    """
+    Parses a column from the raw data to float or dummified.
 
     Args:
         data_raw (np.ndarray): The raw data array from which to parse the column.
         column_name (str): The name of the column to parse.
 
     Returns:
-        tuple: A tuple containing a list of column names 
+        tuple: A tuple containing a list of column names
             and a numpy array of the parsed data.
 
     """
     try:
-        column_float = np.array(data_raw).astype(float)
-        return [column_name], column_float
+        data_float = np.array(data_raw).astype(float)
+        column_names = [column_name]
     except ValueError:
-        
+
         unique_values = np.unique(data_raw)
 
 
-        dummy_data = np.zeros((len(data_raw), len(unique_values)))
+        data_float = np.zeros((len(data_raw), len(unique_values)),dtype=float)
 
         for i, val in enumerate(data_raw):
-            dummy_data[i, np.where(unique_values == val)[0][0]] = 1
+            data_float[i, np.where(unique_values == val)[0][0]] = 1
         column_names = [
-            f"{column_name}${val.decode('utf-8') if isinstance(val, bytes) else val}" 
+            f"{column_name}${val.decode('utf-8') if isinstance(val, bytes) else val}"
             for val
             in unique_values]
-        return column_names, dummy_data
+
+    return column_names, data_float
 
 class DataFrame:
     """Class representing a simple DataFrame-like structure for tabular data."""
@@ -66,7 +70,8 @@ class DataFrame:
 
     @staticmethod
     def read_csv(file_path: Path | str) -> DataFrame:
-        """Read in a csv file to a DataFrame.
+        """
+        Read in a csv file to a DataFrame.
 
         Args:
             file_path (Path | str): The path to the csv file to read.

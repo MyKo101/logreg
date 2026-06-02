@@ -1,4 +1,4 @@
-"""Utility function(s) for the logreg module."""
+"""Mathematical utility function(s) for the logreg module."""
 
 import numpy as np
 

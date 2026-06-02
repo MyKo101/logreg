@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, TypedDict
 
 import numpy as np
 
-from .utils import sigmoid
+from .utils.maths import sigmoid
 
 if TYPE_CHECKING:
     from .dataframe import DataFrame

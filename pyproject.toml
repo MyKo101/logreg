@@ -35,6 +35,3 @@ ignore = [
 ]
 
 exclude=["main.py"]
-
-[tool.mypy]
-mypy_path=["src/**","tests/**"]

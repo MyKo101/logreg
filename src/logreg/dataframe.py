@@ -3,8 +3,38 @@ from __future__ import annotations
 
 import numpy as np
 
-from .box import BL, BM, BR, ML, MM, MR, TL, TM, TR, H, V
+from .utils.box import BL, BM, BR, ML, MM, MR, TL, TM, TR, H, V
+from pathlib import Path
 
+def parse_column(data_raw:np.ndarray,column_name:str) -> tuple[list[str],np.ndarray]:
+    """Parses a column from the raw data to float or dummified.
+
+    Args:
+        data_raw (np.ndarray): The raw data array from which to parse the column.
+        column_name (str): The name of the column to parse.
+
+    Returns:
+        tuple: A tuple containing a list of column names 
+            and a numpy array of the parsed data.
+
+    """
+    try:
+        column_float = np.array(data_raw).astype(float)
+        return [column_name], column_float
+    except ValueError:
+        
+        unique_values = np.unique(data_raw)
+
+
+        dummy_data = np.zeros((len(data_raw), len(unique_values)))
+
+        for i, val in enumerate(data_raw):
+            dummy_data[i, np.where(unique_values == val)[0][0]] = 1
+        column_names = [
+            f"{column_name}${val.decode('utf-8') if isinstance(val, bytes) else val}" 
+            for val
+            in unique_values]
+        return column_names, dummy_data
 
 class DataFrame:
     """Class representing a simple DataFrame-like structure for tabular data."""
@@ -33,6 +63,33 @@ class DataFrame:
             raise ValueError(err_txt)
         self.__data = data
         self.__columns = columns
+
+    @staticmethod
+    def read_csv(file_path: Path | str) -> DataFrame:
+        """Read in a csv file to a DataFrame.
+
+        Args:
+            file_path (Path | str): The path to the csv file to read.
+
+        Returns:
+            DataFrame: A DataFrame containing the data from the csv file.
+
+        """
+        file_path = Path(file_path)
+        data_raw = np.genfromtxt(file_path, dtype=object, delimiter=",")
+        header = data_raw[0]
+        header_str = [h.decode("utf-8") if isinstance(h, bytes) else h for h in header]
+        data_raw = data_raw[1:]
+
+        data = np.empty((data_raw.shape[0],0), dtype=float)
+        names = []
+
+        for i,column in enumerate(data_raw.T):
+            column_names,column_data = parse_column(column, header_str[i])
+            data = np.column_stack((data, column_data))
+            names += column_names
+
+        return DataFrame(data, names)
 
     def copy(self) -> DataFrame:
         """

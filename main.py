@@ -13,12 +13,20 @@ if __name__ == "__main__":
 
     data.print(formats={"feature1": ".3f", "target": ".0f"})
 
-    exit()
     regressor = LogisticRegressionModeller()
-    result = regressor.fit(data, "target")
+    model = regressor.fit_normal(data, "target")
 
     print()
-    print(result)
+    print(model.coefficients)
+    print(model.normaliser)
+
+    prob = model.predict(
+        feature1 = 0,
+        feature2 = 0
+    )
+    print(f"Predicted probability: {prob}")
+
+    exit()
 
     regressor_sklearn = LogisticRegression()
     y = data.get("target")

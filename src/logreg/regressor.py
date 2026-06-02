@@ -47,7 +47,7 @@ class LogisticRegressionModeller:
         self.decay_rate = decay_rate
         self.max_iterations = max_iterations
 
-    def fit(self, df: DataFrame, independent_variable: str) -> dict[str, float]:
+    def fit(self, df: DataFrame, independent_variable: str) -> LogisticModel:
         """
         Fits the logistic regression model to the provided data.
 
@@ -56,7 +56,7 @@ class LogisticRegressionModeller:
             independent_variable (str): The name of the target column in the DataFrame.
 
         Returns:
-            dict: A dictionary mapping column names to their corresponding coefficients.
+            LogisticModel: An instance of LogisticModel for prediction.
 
         """
         y = df.get(independent_variable)
@@ -89,7 +89,44 @@ class LogisticRegressionModeller:
             warnings.warn("Maximum iterations reached without convergence.")
 
         columns.append("__const__")
-        return {columns[i]: float(current_coefficients[i]) for i in range(len(columns))}
+        return LogisticModel({
+            columns[i]: float(current_coefficients[i]) for i in range(len(columns))
+            })
+
+    def fit_normal(self,df:DataFrame,independent_variable:str) -> LogisticModel:
+        """
+        Fits the logistic regression model to the provided data after normalising.
+
+        Args:
+            df (DataFrame): The input data containing features and the target variable.
+            independent_variable (str): The name of the target column in the DataFrame.
+
+        Returns:
+            LogisticModel: An instance of LogisticModel for prediction.
+
+        """
+        y = df.get(independent_variable)
+        df_copy = df.copy().drop(independent_variable)
+        columns = df_copy.names()
+        x = df_copy.get_array()
+        mean_arr = np.zeros(x.shape[1])
+        std_arr = np.zeros(x.shape[1])
+        for i, col in enumerate(x.T):
+
+            mean = float(np.mean(col))
+            std = float(np.std(col))
+            mean_arr[i] = mean
+            std_arr[i] = std
+
+        x = (x - mean_arr) / std_arr
+
+        normaliser = {
+            columns[i]: (mean_arr[i], std_arr[i]) for i in range(len(columns))
+        }
+
+        df_copy.add(independent_variable, y)
+
+        return self.fit(df_copy, independent_variable).set_normaliser(normaliser)
 
     def iterate(
         self,
@@ -127,3 +164,70 @@ class LogisticRegressionModeller:
             "coefficients": new_coefficients,
             "loss": loss,
         }
+
+class LogisticModel:
+    """Logistic Regression Model class to store coefficients and make predictions."""
+
+    coefficients:dict[str,float]
+    normaliser:dict[str,tuple[float,float]]|None
+
+    def __init__(self,
+                 coefficients: dict[str, float],
+                 normaliser: dict[str, tuple[float, float]] | None = None,
+                 ) -> None:
+        """
+        Initialises the LogisticModel with the given coefficients.
+
+        Args:
+            coefficients (dict): A dictionary mapping feature
+                names to their coefficients.
+            normaliser (dict, optional):
+                A dictionary mapping feature names to their mean and standard deviation
+
+        Returns:
+            None
+
+        """
+        self.coefficients = coefficients
+        self.normaliser = normaliser
+
+    def set_normaliser(self,
+                       normaliser: dict[str, tuple[float, float]],
+                       ) -> LogisticModel:
+        """
+        Sets the normaliser for the model.
+
+        Args:
+            normaliser (dict): A dictionary mapping feature names to
+                their mean and standard deviation.
+
+        Returns:
+            LogisticModel: A new instance of LogisticModel with the normaliser set.
+
+        """
+        return LogisticModel(self.coefficients, normaliser)
+
+    def predict(self, **kwargs:float) -> float:
+        """
+        Predicts the probability of the positive class for the given input data.
+
+        Args:
+            kwargs (float): Keyword arguments mapping feature names to their values.
+
+        Returns:
+            float: The predicted probability of the positive class.
+
+        """
+        z = self.coefficients["__const__"]
+        for feature, coef in self.coefficients.items():
+            if feature == "__const__":
+                continue
+            if feature not in kwargs:
+                err_txt = f"Feature '{feature}' is missing from input data."
+                raise ValueError(err_txt)
+            value = kwargs.get(feature, 0)
+            if self.normaliser and feature in self.normaliser:
+                mean, std = self.normaliser[feature]
+                value = std*value + mean if std > 0 else 0
+            z += coef * value
+        return sigmoid(np.array([z]))[0]

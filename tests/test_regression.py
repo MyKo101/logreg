@@ -66,7 +66,7 @@ def test_regression(params: ParameterDict) -> None:
     data = generate_dataframe(10_000, params["coefficients"], seed=params["seed"])
 
     regressor = LogisticRegressionModeller()
-    result = regressor.fit(data, "target")
+    model = regressor.fit(data, "target")
 
     sklearn_regressor = LogisticRegression()
     sklearn_result = sklearn_regressor.fit(
@@ -81,7 +81,7 @@ def test_regression(params: ParameterDict) -> None:
     sklearn_coefficients["__const__"] = sklearn_result.intercept_[0]
 
     for key in params["coefficients"]:
-        regressor_coef = result[key]
+        regressor_coef = model.coefficients[key]
         sklearn_coef = sklearn_coefficients[key]
         true_coef = params["coefficients"][key]
 

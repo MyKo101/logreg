@@ -89,14 +89,14 @@ class LogisticRegressionModeller:
             warnings.warn(
                 "Maximum iterations reached without convergence.",
                 stacklevel=2,
-                )
+            )
 
         columns.append("__const__")
-        return LogisticModel({
-            columns[i]: float(current_coefficients[i]) for i in range(len(columns))
-            })
+        return LogisticModel(
+            {columns[i]: float(current_coefficients[i]) for i in range(len(columns))},
+        )
 
-    def fit_normal(self,df:DataFrame,independent_variable:str) -> LogisticModel:
+    def fit_normal(self, df: DataFrame, independent_variable: str) -> LogisticModel:
         """
         Fit the logistic regression model to the provided data after normalising.
 
@@ -115,7 +115,6 @@ class LogisticRegressionModeller:
         mean_arr = np.zeros(x.shape[1])
         std_arr = np.zeros(x.shape[1])
         for i, col in enumerate(x.T):
-
             mean = float(np.mean(col))
             std = float(np.std(col))
             mean_arr[i] = mean
@@ -168,16 +167,18 @@ class LogisticRegressionModeller:
             "loss": loss,
         }
 
+
 class LogisticModel:
     """Logistic Regression Model class to store coefficients and make predictions."""
 
-    coefficients:dict[str,float]
-    normaliser:dict[str,tuple[float,float]]|None
+    coefficients: dict[str, float]
+    normaliser: dict[str, tuple[float, float]] | None
 
-    def __init__(self,
-                 coefficients: dict[str, float],
-                 normaliser: dict[str, tuple[float, float]] | None = None,
-                 ) -> None:
+    def __init__(
+        self,
+        coefficients: dict[str, float],
+        normaliser: dict[str, tuple[float, float]] | None = None,
+    ) -> None:
         """
         Initialise the LogisticModel with the given coefficients.
 
@@ -194,9 +195,10 @@ class LogisticModel:
         self.coefficients = coefficients
         self.normaliser = normaliser
 
-    def set_normaliser(self,
-                       normaliser: dict[str, tuple[float, float]],
-                       ) -> LogisticModel:
+    def set_normaliser(
+        self,
+        normaliser: dict[str, tuple[float, float]],
+    ) -> LogisticModel:
         """
         Set the normaliser for the model.
 
@@ -210,7 +212,7 @@ class LogisticModel:
         """
         return LogisticModel(self.coefficients, normaliser)
 
-    def predict(self, **kwargs:float) -> float:
+    def predict(self, **kwargs: float) -> float:
         """
         Predict the probability of the positive class for the given input data.
 

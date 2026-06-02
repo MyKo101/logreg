@@ -3,7 +3,7 @@
 from typing import TypedDict
 
 import pytest
-from sklearn.linear_model import LogisticRegression  #type: ignore[import-untyped]
+from sklearn.linear_model import LogisticRegression  # type: ignore[import-untyped]
 
 from logreg.regressor import LogisticRegressionModeller
 

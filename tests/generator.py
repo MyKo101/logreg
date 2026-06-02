@@ -25,7 +25,7 @@ def generate_dataframe(
             and a "target" column representing the binary target variable.
 
     """
-    const = coefficients.pop("__const__",0)
+    const = coefficients.pop("__const__", 0)
     rng = np.random.default_rng(seed)
     n_features = len(coefficients)
     x = rng.random((n_samples, n_features))

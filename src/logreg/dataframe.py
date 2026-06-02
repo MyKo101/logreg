@@ -1,4 +1,5 @@
 """Module containing the DataFrame class, which provides a simple data structure."""
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -8,7 +9,10 @@ import numpy as np
 from .utils.box import BL, BM, BR, ML, MM, MR, TL, TM, TR, H, V
 
 
-def parse_column(data_raw:np.ndarray,column_name:str) -> tuple[list[str],np.ndarray]:
+def parse_column(
+    data_raw: np.ndarray,
+    column_name: str,
+) -> tuple[list[str], np.ndarray]:
     """
     Parse a column from the raw data to float or dummified.
 
@@ -25,20 +29,19 @@ def parse_column(data_raw:np.ndarray,column_name:str) -> tuple[list[str],np.ndar
         data_float = np.array(data_raw).astype(float)
         column_names = [column_name]
     except ValueError:
-
         unique_values = np.unique(data_raw)
 
-
-        data_float = np.zeros((len(data_raw), len(unique_values)),dtype=float)
+        data_float = np.zeros((len(data_raw), len(unique_values)), dtype=float)
 
         for i, val in enumerate(data_raw):
             data_float[i, np.where(unique_values == val)[0][0]] = 1
         column_names = [
             f"{column_name}${val.decode('utf-8') if isinstance(val, bytes) else val}"
-            for val
-            in unique_values]
+            for val in unique_values
+        ]
 
     return column_names, data_float
+
 
 class DataFrame:
     """Class representing a simple DataFrame-like structure for tabular data."""
@@ -59,7 +62,7 @@ class DataFrame:
                 columns in the data does not match the number of column names.
 
         """
-        if data.ndim != 2: #noqa: PLR2004
+        if data.ndim != 2:  # noqa: PLR2004
             err_txt = "Data must be a 2D array."
             raise ValueError(err_txt)
         if data.shape[1] != len(columns):
@@ -86,11 +89,11 @@ class DataFrame:
         header_str = [h.decode("utf-8") if isinstance(h, bytes) else h for h in header]
         data_raw = data_raw[1:]
 
-        data = np.empty((data_raw.shape[0],0), dtype=float)
+        data = np.empty((data_raw.shape[0], 0), dtype=float)
         names = []
 
-        for i,column in enumerate(data_raw.T):
-            column_names,column_data = parse_column(column, header_str[i])
+        for i, column in enumerate(data_raw.T):
+            column_names, column_data = parse_column(column, header_str[i])
             data = np.column_stack((data, column_data))
             names += column_names
 
@@ -116,7 +119,7 @@ class DataFrame:
         """
         return self.__data.shape[0]
 
-    def head(self, n:int=5) -> DataFrame:
+    def head(self, n: int = 5) -> DataFrame:
         """
         Return the first n rows of the DataFrame.
 
@@ -285,13 +288,12 @@ class DataFrame:
         out_ls = [topbar]
         for j, row in enumerate(arr_str):
             out_ls.append(
-                f"{V} " +
-                f" {V} ".join(f"{val:>{w[i]}}" for i, val in enumerate(row))
+                f"{V} "
+                + f" {V} ".join(f"{val:>{w[i]}}" for i, val in enumerate(row))
                 + f" {V}",
             )
             if j == 0:
                 out_ls.append(midbar)
-
 
         out_ls.append(footerbar)
         out_ls.append(
@@ -314,4 +316,4 @@ class DataFrame:
             None
 
         """
-        print(self.to_string(rows, formats)) #noqa: T201
+        print(self.to_string(rows, formats))  # noqa: T201

@@ -239,7 +239,7 @@ class LogisticModel:
             z += coef * value
         return sigmoid(np.array([z]))[0]
 
-    def dump(self,file_path:Path|str) -> None:
+    def dump(self, file_path: Path | str) -> None:
         """
         Dump the model coefficients to a JSON file.
 
@@ -252,17 +252,17 @@ class LogisticModel:
         """
         file_path = Path(file_path)
 
-        type DumpType = dict[str,dict[str,float]|dict[str,tuple[float,float]]]
+        type DumpType = dict[str, dict[str, float] | dict[str, tuple[float, float]]]
 
-        data:DumpType= {"coefficients":self.coefficients}
+        data: DumpType = {"coefficients": self.coefficients}
         if self.normaliser is not None:
             data["normaliser"] = self.normaliser
 
         with file_path.open("w") as f:
-            json.dump(data,f,indent=4)
+            json.dump(data, f, indent=4)
 
     @staticmethod
-    def load(file_path: Path | str) -> LogisticModel: #noqa:C901
+    def load(file_path: Path | str) -> LogisticModel:  # noqa:C901
         """
         Load a LogisticModel from a JSON file.
 
@@ -301,38 +301,38 @@ class LogisticModel:
             err_txt += "'normaliser' should be a dict."
             raise TypeError(err_txt)
 
-
         if any((not isinstance(coef, (int, float))) for coef in coefficients.values()):
-             err_txt += "all coefficients should be numbers."
-             raise TypeError(err_txt)
-        if any((not isinstance(k,str)) for k in coefficients):
-             err_txt += "all coefficient keys should be strings."
-             raise TypeError(err_txt)
+            err_txt += "all coefficients should be numbers."
+            raise TypeError(err_txt)
+        if any((not isinstance(k, str)) for k in coefficients):
+            err_txt += "all coefficient keys should be strings."
+            raise TypeError(err_txt)
 
-        coef_typed = {
-            str(k):float(v) for k,v in coefficients.items()
-        }
+        coef_typed = {str(k): float(v) for k, v in coefficients.items()}
 
-        normaliser_typed:dict[str,tuple[float,float]]|None = None
+        normaliser_typed: dict[str, tuple[float, float]] | None = None
         if normaliser is not None:
-
             if not isinstance(normaliser, dict):
                 err_txt += "'normaliser' should be a dict."
                 raise TypeError(err_txt)
 
-            if any((not isinstance(k,str)) for k in normaliser):
+            if any((not isinstance(k, str)) for k in normaliser):
                 err_txt += "all normaliser keys should be strings."
                 raise TypeError(err_txt)
 
-            if any(not (isinstance(v, list)
-                         and len(v) == 2 # noqa: PLR2004
-                         and all(isinstance(i, (int,float))
-                    for i in v)) for v in normaliser.values()):
+            if any(
+                not (
+                    isinstance(v, list)
+                    and len(v) == 2  # noqa: PLR2004
+                    and all(isinstance(i, (int, float)) for i in v)
+                )
+                for v in normaliser.values()
+            ):
                 err_txt += "all normaliser values should be lists of two numbers."
                 raise TypeError(err_txt)
 
             normaliser_typed = {
-                str(k):(float(v[0]), float(v[1])) for k,v in normaliser.items()
+                str(k): (float(v[0]), float(v[1])) for k, v in normaliser.items()
             }
 
         return LogisticModel(coef_typed, normaliser_typed)

@@ -1,0 +1,12 @@
+{
+    "log_loss": 0.3319367779817174,
+    "accuracy": 0.85,
+    "true_positive": 87,
+    "true_negative": 66,
+    "false_positive": 11,
+    "false_negative": 16,
+    "false_positive_rate": 0.14285714285714285,
+    "true_positive_rate": 0.8446601941747572,
+    "precision": 0.8877551020408163,
+    "recall": 0.8446601941747572
+}

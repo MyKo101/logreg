@@ -3,14 +3,12 @@
 import json
 import warnings
 from pathlib import Path
-from typing import TYPE_CHECKING, TypedDict
+from typing import TypedDict
 
 import numpy as np
 
+from .dataframe import DataFrame
 from .utils.maths import sigmoid
-
-if TYPE_CHECKING:
-    from .dataframe import DataFrame
 
 
 class CoefficientIterationDict(TypedDict):
@@ -114,6 +112,7 @@ class LogisticRegressionModeller:
         df_copy = df.copy().drop(independent_variable)
         columns = df_copy.names()
         x = df_copy.get_array()
+
         mean_arr = np.zeros(x.shape[1])
         std_arr = np.zeros(x.shape[1])
         for i, col in enumerate(x.T):
@@ -124,13 +123,15 @@ class LogisticRegressionModeller:
 
         x = (x - mean_arr) / std_arr
 
+        df_updated = DataFrame(x, columns.copy())
         normaliser = {
-            columns[i]: (float(mean_arr[i]), float(std_arr[i])) for i in range(len(columns))
+            columns[i]: (float(mean_arr[i]), float(std_arr[i]))
+            for i in range(len(columns))
         }
 
-        df_copy.add(independent_variable, y)
+        df_updated.add(independent_variable, y)
 
-        return self.fit(df_copy, independent_variable).set_normaliser(normaliser)
+        return self.fit(df_updated, independent_variable).set_normaliser(normaliser)
 
     def iterate(
         self,

@@ -125,7 +125,7 @@ class LogisticRegressionModeller:
         x = (x - mean_arr) / std_arr
 
         normaliser = {
-            columns[i]: (mean_arr[i], std_arr[i]) for i in range(len(columns))
+            columns[i]: (float(mean_arr[i]), float(std_arr[i])) for i in range(len(columns))
         }
 
         df_copy.add(independent_variable, y)

@@ -3,8 +3,12 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import numpy as np
+
+if TYPE_CHECKING:
+    from collections.abc import Generator
 
 from .utils.box import BL, BM, BR, ML, MM, MR, TL, TM, TR, H, V
 
@@ -193,6 +197,17 @@ class DataFrame:
 
         """
         return self.__data
+
+    def iterate(self) -> Generator[dict[str, float]]:
+        """
+        Iterate over every row of the DataFrame.
+
+        Yields:
+            dict[str, float]: A dictionary mapping column names to values for each row.
+
+        """
+        for row in self.__data:
+            yield {self.__columns[i]: row[i] for i in range(len(self.__columns))}
 
     def drop(self, column_name: str) -> DataFrame:
         """

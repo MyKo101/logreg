@@ -11,6 +11,8 @@ if __name__ == "__main__":
     data = DataFrame.read_csv(raisin_file)
     modeller = LogisticRegressionModeller()
 
+    data = data.shuffle()
+
     data.print()
 
     data.drop("Class$Kecimen")
@@ -21,8 +23,9 @@ if __name__ == "__main__":
     training_data.print()
     testing_data.print()
 
-    model = modeller.fit(training_data, "Class$Besni")
+    model = modeller.fit_normal(training_data, "Class$Besni")
 
     print(model)
-
+    print(model.coefficients)
+    print(model.normaliser)
 

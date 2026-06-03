@@ -1,14 +1,14 @@
 """Module to perform the regression algorithm."""
 
+import json
 import warnings
-from typing import TYPE_CHECKING, TypedDict
+from pathlib import Path
+from typing import TypedDict
 
 import numpy as np
 
+from .dataframe import DataFrame
 from .utils.maths import sigmoid
-
-if TYPE_CHECKING:
-    from .dataframe import DataFrame
 
 
 class CoefficientIterationDict(TypedDict):
@@ -112,6 +112,7 @@ class LogisticRegressionModeller:
         df_copy = df.copy().drop(independent_variable)
         columns = df_copy.names()
         x = df_copy.get_array()
+
         mean_arr = np.zeros(x.shape[1])
         std_arr = np.zeros(x.shape[1])
         for i, col in enumerate(x.T):
@@ -122,13 +123,15 @@ class LogisticRegressionModeller:
 
         x = (x - mean_arr) / std_arr
 
+        df_updated = DataFrame(x, columns.copy())
         normaliser = {
-            columns[i]: (mean_arr[i], std_arr[i]) for i in range(len(columns))
+            columns[i]: (float(mean_arr[i]), float(std_arr[i]))
+            for i in range(len(columns))
         }
 
-        df_copy.add(independent_variable, y)
+        df_updated.add(independent_variable, y)
 
-        return self.fit(df_copy, independent_variable).set_normaliser(normaliser)
+        return self.fit(df_updated, independent_variable).set_normaliser(normaliser)
 
     def iterate(
         self,
@@ -236,3 +239,101 @@ class LogisticModel:
                 value = (value - mean) / std if std > 0 else 0
             z += coef * value
         return sigmoid(np.array([z]))[0]
+
+    def dump(self, file_path: Path | str) -> None:
+        """
+        Dump the model coefficients to a JSON file.
+
+        Args:
+            file_path (str or Path): The path to the file where the model will be saved.
+
+        Returns:
+            None
+
+        """
+        file_path = Path(file_path)
+
+        type DumpType = dict[str, dict[str, float] | dict[str, tuple[float, float]]]
+
+        data: DumpType = {"coefficients": self.coefficients}
+        if self.normaliser is not None:
+            data["normaliser"] = self.normaliser
+
+        with file_path.open("w") as f:
+            json.dump(data, f, indent=4)
+
+    @staticmethod
+    def load(file_path: Path | str) -> LogisticModel:  # noqa:C901
+        """
+        Load a LogisticModel from a JSON file.
+
+        Args:
+            file_path (str or Path): The path to the file from which to load the model.
+
+        Raises:
+            TypeError: If the file is formatted incorrectly.
+
+        Returns:
+            LogisticModel: An instance of LogisticModel with the loaded specification.
+
+        """
+        err_txt = "Invalid model file format: "
+
+        file_path = Path(file_path)
+        with file_path.open("r") as f:
+            data_raw = json.load(f)
+
+        if not isinstance(data_raw, dict):
+            err_txt += "expected a JSON object"
+            raise TypeError(err_txt)
+
+        if "coefficients" not in data_raw:
+            err_txt += "missing 'coefficients' key."
+            raise TypeError(err_txt)
+
+        coefficients = data_raw["coefficients"]
+        normaliser = data_raw.get("normaliser", None)
+
+        if not isinstance(coefficients, dict):
+            err_txt += "'coefficients' should be a dict."
+            raise TypeError(err_txt)
+
+        if normaliser is not None and not isinstance(normaliser, dict):
+            err_txt += "'normaliser' should be a dict."
+            raise TypeError(err_txt)
+
+        if any((not isinstance(coef, (int, float))) for coef in coefficients.values()):
+            err_txt += "all coefficients should be numbers."
+            raise TypeError(err_txt)
+        if any((not isinstance(k, str)) for k in coefficients):
+            err_txt += "all coefficient keys should be strings."
+            raise TypeError(err_txt)
+
+        coef_typed = {str(k): float(v) for k, v in coefficients.items()}
+
+        normaliser_typed: dict[str, tuple[float, float]] | None = None
+        if normaliser is not None:
+            if not isinstance(normaliser, dict):
+                err_txt += "'normaliser' should be a dict."
+                raise TypeError(err_txt)
+
+            if any((not isinstance(k, str)) for k in normaliser):
+                err_txt += "all normaliser keys should be strings."
+                raise TypeError(err_txt)
+
+            if any(
+                not (
+                    isinstance(v, list)
+                    and len(v) == 2  # noqa: PLR2004
+                    and all(isinstance(i, (int, float)) for i in v)
+                )
+                for v in normaliser.values()
+            ):
+                err_txt += "all normaliser values should be lists of two numbers."
+                raise TypeError(err_txt)
+
+            normaliser_typed = {
+                str(k): (float(v[0]), float(v[1])) for k, v in normaliser.items()
+            }
+
+        return LogisticModel(coef_typed, normaliser_typed)

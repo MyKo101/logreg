@@ -3,8 +3,12 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import numpy as np
+
+if TYPE_CHECKING:
+    from collections.abc import Generator
 
 from .utils.box import BL, BM, BR, ML, MM, MR, TL, TM, TR, H, V
 
@@ -133,6 +137,37 @@ class DataFrame:
         """
         return DataFrame(self.__data[:n], self.__columns)
 
+    def split(self, proportion: float = 0.5) -> tuple[DataFrame, DataFrame]:
+        """
+        Split the DataFrame into two parts based on the specified proportion.
+
+        Args:
+            proportion (float): The proportion of the data to include in the 1st split.
+                Must be between 0 and 1. Default is 0.5 (50%).
+
+        Returns:
+            tuple[DataFrame, DataFrame]: The two resulting DataFrames.
+
+        """
+        split_index = int(self.__data.shape[0] * proportion)
+        return (
+            DataFrame(self.__data[:split_index], self.__columns),
+            DataFrame(self.__data[split_index:], self.__columns),
+        )
+
+    def shuffle(self) -> DataFrame:
+        """
+        Shuffle the rows of the DataFrame in place.
+
+        Returns:
+            DataFrame: The DataFrame instance with rows shuffled.
+
+        """
+        x = self.get_array().copy()
+        rng = np.random.default_rng()
+        rng.shuffle(x)
+        return DataFrame(x, self.__columns)
+
     def get(self, column_name: str) -> np.ndarray:
         """
         Retrieve the data for a specific column by name.
@@ -162,6 +197,17 @@ class DataFrame:
 
         """
         return self.__data
+
+    def iterate(self) -> Generator[dict[str, float]]:
+        """
+        Iterate over every row of the DataFrame.
+
+        Yields:
+            dict[str, float]: A dictionary mapping column names to values for each row.
+
+        """
+        for row in self.__data:
+            yield {self.__columns[i]: row[i] for i in range(len(self.__columns))}
 
     def drop(self, column_name: str) -> DataFrame:
         """

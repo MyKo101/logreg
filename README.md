@@ -122,7 +122,7 @@ Available utilities include:
 
 ## Running Tests
 
-Install test dependencies and run:
+Install test dependencies on the `testing` branch (see below):
 
 ```bash
 uv sync --group testing
@@ -136,3 +136,26 @@ pip install pytest scikit-learn
 pytest -q
 ```
 
+## Running Api
+
+Install api dependencies on the `api` branch (see below):
+
+```bash
+uv sync --group api
+uv run uvicorn api:app
+```
+
+And to test it:
+```bash
+uv run test.py
+```
+
+
+
+## Branches
+
+The repository consists of three branches.
+
+* Branch 1 - main: Contains the main content of the logistic regression algorithm and has the dependency only on numpy
+* Branch 2 - testing: A branch to test the logistic regression algorithm, including dependency on the scikit-learn package for comparison
+* Branch 3 - api: A branch to load the Raisin Data and build an api

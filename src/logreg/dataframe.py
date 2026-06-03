@@ -133,6 +133,24 @@ class DataFrame:
         """
         return DataFrame(self.__data[:n], self.__columns)
 
+    def split(self,proportion:float =0.5) -> tuple[DataFrame, DataFrame]:
+        """
+        Split the DataFrame into two parts based on the specified proportion.
+
+        Args:
+            proportion (float): The proportion of the data to include in the 1st split.
+                Must be between 0 and 1. Default is 0.5 (50%).
+
+        Returns:
+            tuple[DataFrame, DataFrame]: The two resulting DataFrames.
+
+        """
+        split_index = int(self.__data.shape[0] * proportion)
+        return (
+            DataFrame(self.__data[:split_index], self.__columns),
+            DataFrame(self.__data[split_index:], self.__columns)
+        )
+
     def get(self, column_name: str) -> np.ndarray:
         """
         Retrieve the data for a specific column by name.

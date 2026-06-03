@@ -133,7 +133,7 @@ class DataFrame:
         """
         return DataFrame(self.__data[:n], self.__columns)
 
-    def split(self,proportion:float =0.5) -> tuple[DataFrame, DataFrame]:
+    def split(self, proportion: float = 0.5) -> tuple[DataFrame, DataFrame]:
         """
         Split the DataFrame into two parts based on the specified proportion.
 
@@ -148,8 +148,21 @@ class DataFrame:
         split_index = int(self.__data.shape[0] * proportion)
         return (
             DataFrame(self.__data[:split_index], self.__columns),
-            DataFrame(self.__data[split_index:], self.__columns)
+            DataFrame(self.__data[split_index:], self.__columns),
         )
+
+    def shuffle(self) -> DataFrame:
+        """
+        Shuffle the rows of the DataFrame in place.
+
+        Returns:
+            DataFrame: The DataFrame instance with rows shuffled.
+
+        """
+        x = self.get_array().copy()
+        rng = np.random.default_rng()
+        rng.shuffle(x)
+        return DataFrame(x, self.__columns)
 
     def get(self, column_name: str) -> np.ndarray:
         """

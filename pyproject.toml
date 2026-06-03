@@ -5,6 +5,7 @@ description = "Project to create a logistic regression classifier from scratch u
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
+    "fastapi>=0.136.3",
     "numpy>=2.4.6",
 ]
 
